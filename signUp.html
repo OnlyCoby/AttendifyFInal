@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Attendify | Create Account</title>
+    <style>
+        /* -------------------------------
+           RESET & GLOBAL STYLES
+        ------------------------------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+            background: linear-gradient(145deg, #f0f4fe 0%, #d9e4fc 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        /* main card – clean, elevated, smooth */
+        .signup-card {
+            background: #ffffff;
+            border-radius: 2rem;
+            width: 100%;
+            max-width: 500px;
+            padding: 2rem 2rem 2.5rem 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.02);
+            transition: transform 0.2s ease;
+        }
+
+        /* subtle animation on load */
+        .signup-card {
+            animation: fadeSlideUp 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        @keyframes fadeSlideUp {
+            0% {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* branding */
+        .brand {
+            text-align: center;
+            margin-bottom: 1.6rem;
+        }
+
+        .brand h1 {
+            font-size: 2.1rem;
+            letter-spacing: -0.3px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .brand-highlight {
+            background: linear-gradient(145deg, #4f46e5, #7c3aed);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 1.8rem;
+            display: inline-block;
+            margin-right: 6px;
+            background-clip: unset;
+            -webkit-background-clip: unset;
+            color: white;
+        }
+
+        .brand h1 span:not(.brand-highlight) {
+            background: none;
+            color: #1e293b;
+        }
+
+        /* header text */
+        .header-text {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header-text h2 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.4rem;
+        }
+
+        .header-text p {
+            color: #5b6e8c;
+            font-size: 0.9rem;
+        }
+
+        /* form groups */
+        .form-group {
+            margin-bottom: 1.4rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            color: #1e293b;
+            letter-spacing: -0.2px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            border: 1.5px solid #e2edf2;
+            border-radius: 1rem;
+            font-size: 0.95rem;
+            font-family: inherit;
+            background-color: #ffffff;
+            transition: all 0.2s ease;
+            color: #0f172a;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.08);
+        }
+
+        input::placeholder {
+            color: #a1b3cf;
+            font-weight: 400;
+        }
+
+        /* password strength meter – clean minimal */
+        .strength-container {
+            margin-top: 0.5rem;
+        }
+
+        .strength-meter {
+            height: 6px;
+            background: #e9eef3;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .strength-fill {
+            width: 0%;
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.25s ease, background 0.2s;
+        }
+
+        .strength-text {
+            font-size: 0.7rem;
+            margin-top: 0.35rem;
+            color: #5b6e8c;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        /* primary CTA */
+        .btn-primary {
+            width: 100%;
+            background: #4f46e5;
+            border: none;
+            padding: 0.9rem;
+            border-radius: 1.2rem;
+            font-weight: 600;
+            font-size: 1rem;
+            font-family: inherit;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 3px 8px rgba(79, 70, 229, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: #3c36c9;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25);
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* message components */
+        .message-card {
+            margin-top: 1.2rem;
+            padding: 0.85rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(2px);
+        }
+
+        .message-card.error {
+            background: #fff1f0;
+            border-left: 4px solid #ef4444;
+            color: #b91c1c;
+            display: flex;
+        }
+
+        .message-card.success {
+            background: #eafaf1;
+            border-left: 4px solid #10b981;
+            color: #0a5c2e;
+            display: flex;
+        }
+
+        .message-card.warning {
+            background: #fff8e7;
+            border-left: 4px solid #f59e0b;
+            color: #b45309;
+            display: flex;
+        }
+
+        /* small helper */
+        .footer-note {
+            margin-top: 1.8rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #6f88a8;
+            border-top: 1px solid #ecf3f9;
+            padding-top: 1.4rem;
+        }
+
+        .footer-note a {
+            color: #4f46e5;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: default;
+        }
+
+        .inline-icon {
+            display: inline-block;
+            width: 18px;
+            text-align: center;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.6s linear infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* responsive touches */
+        @media (max-width: 520px) {
+            .signup-card {
+                padding: 1.5rem;
+            }
+            .brand h1 {
+                font-size: 1.8rem;
+            }
+            .brand-highlight {
+                font-size: 1.5rem;
+                padding: 2px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="signup-card">
+    <div class="brand">
+        <h1>
+            <span class="brand-highlight">A</span>
+            <span>ttendify</span>
+        </h1>
+    </div>
+
+    <div class="header-text">
+        <h2>Create account</h2>
+        <p>Join Attendify to track attendance seamlessly</p>
+    </div>
+
+    <!-- Registration form only — no sign-in panel -->
+    <form id="signupForm" autocomplete="off">
+        <div class="form-group">
+            <label>Full name</label>
+            <div class="input-wrapper">
+                <input type="text" id="fullName" placeholder="e.g. Alex Johnson" autocomplete="name" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Email address</label>
+            <div class="input-wrapper">
+                <input type="email" id="email" placeholder="hello@attendify.com" autocomplete="email" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+            <div class="input-wrapper">
+                <input type="password" id="password" placeholder="Create a strong password" autocomplete="new-password" required>
+            </div>
+            <div class="strength-container">
+                <div class="strength-meter">
+                    <div class="strength-fill" id="strengthFill"></div>
+                </div>
+                <div class="strength-text" id="strengthHint">Minimum 6 characters</div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Confirm password</label>
+            <div class="input-wrapper">
+                <input type="password" id="confirmPassword" placeholder="Confirm your password" autocomplete="off" required>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="signupBtn">
+            <span>Sign up</span>
+        </button>
+
+        <div id="signupMessage" class="message-card"></div>
+    </form>
+
+    <div class="footer-note">
+        ✨ By signing up, you agree to Attendify’s terms.
+    </div>
+</div>
+
+<script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+    // ------------------------------
+    // Supabase configuration (same as original, but only sign-up used)
+    // ------------------------------
+    const supabase = createClient(
+        "https://jutdgdrmzuktudxgixqq.supabase.co",
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp1dGRnZHJtenVrdHVkeGdpeHFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU5MDk2OTcsImV4cCI6MjA5MTQ4NTY5N30.VLS2G0sAnmp40mbjnr70Pv_v5-9eHSOBSHfl2AtQhYM"
+    );
+
+    // DOM elements
+    const fullNameInput = document.getElementById('fullName');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const confirmInput = document.getElementById('confirmPassword');
+    const signupBtn = document.getElementById('signupBtn');
+    const messageDiv = document.getElementById('signupMessage');
+    const strengthFill = document.getElementById('strengthFill');
+    const strengthHint = document.getElementById('strengthHint');
+
+    // Helper: show clean message
+    function showMessage(text, type) {
+        // type: 'error', 'success', 'warning'
+        messageDiv.textContent = text;
+        messageDiv.className = `message-card ${type}`;
+        messageDiv.style.display = 'flex';
+        
+        // Auto-hide after 5 seconds, but keep success messages visible a bit longer? we hide after 5s
+        setTimeout(() => {
+            if (messageDiv.style.display === 'flex') {
+                messageDiv.style.display = 'none';
+                messageDiv.className = 'message-card';
+            }
+        }, 5000);
+    }
+
+    // Hide message when typing or interacting (optional UX)
+    function clearMessageOnInteraction() {
+        messageDiv.style.display = 'none';
+        messageDiv.className = 'message-card';
+    }
+    
+    [fullNameInput, emailInput, passwordInput, confirmInput].forEach(input => {
+        input.addEventListener('input', clearMessageOnInteraction);
+    });
+
+    // Password strength evaluator (clean, helpful)
+    function evaluatePasswordStrength(pw) {
+        if (!pw) return { score: 0, label: 'Enter a password', width: 0, color: '#e2e8f0' };
+        
+        let score = 0;
+        // length
+        if (pw.length >= 6) score += 1;
+        if (pw.length >= 10) score += 1;
+        // complexity
+        if (/[A-Z]/.test(pw)) score += 1;
+        if (/[0-9]/.test(pw)) score += 1;
+        if (/[^A-Za-z0-9]/.test(pw)) score += 1;
+        
+        // cap score at 5
+        let finalScore = Math.min(score, 5);
+        let percent = (finalScore / 5) * 100;
+        let label = '';
+        let barColor = '';
+        
+        if (finalScore === 0) { label = 'Very weak'; barColor = '#ef4444'; }
+        else if (finalScore === 1) { label = 'Weak'; barColor = '#f97316'; }
+        else if (finalScore === 2) { label = 'Fair'; barColor = '#f59e0b'; }
+        else if (finalScore === 3) { label = 'Good'; barColor = '#84cc16'; }
+        else if (finalScore === 4) { label = 'Strong'; barColor = '#10b981'; }
+        else { label = 'Very strong'; barColor = '#059669'; }
+        
+        if (pw.length === 0) {
+            label = 'No password';
+            barColor = '#e2e8f0';
+            percent = 0;
+        } else if (pw.length < 6) {
+            label = 'Too short (min 6)';
+            barColor = '#ef4444';
+            percent = Math.min(percent, 20);
+        }
+        
+        return { score: finalScore, label, width: percent, color: barColor };
+    }
+
+    // Update strength meter on password change
+    passwordInput.addEventListener('input', function() {
+        const pw = this.value;
+        const strength = evaluatePasswordStrength(pw);
+        strengthFill.style.width = `${strength.width}%`;
+        strengthFill.style.backgroundColor = strength.color;
+        strengthHint.textContent = strength.label;
+        // also optionally confirm password mismatch hint removal
+        if (confirmInput.value && confirmInput.value !== pw) {
+            // not yet showing persistent error, but we'll validate on submit
+        }
+    });
+
+    // Helper to validate form before submission
+    function validateSignupInputs() {
+        const fullName = fullNameInput.value.trim();
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+        const confirm = confirmInput.value;
+        
+        if (!fullName) {
+            showMessage('Please enter your full name', 'error');
+            return false;
+        }
+        if (fullName.length < 2) {
+            showMessage('Full name must be at least 2 characters', 'error');
+            return false;
+        }
+        if (!email) {
+            showMessage('Email address is required', 'error');
+            return false;
+        }
+        const emailRegex = /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            showMessage('Please enter a valid email address (e.g., name@domain.com)', 'error');
+            return false;
+        }
+        if (!password) {
+            showMessage('Password cannot be empty', 'error');
+            return false;
+        }
+        if (password.length < 6) {
+            showMessage('Password must be at least 6 characters long', 'error');
+            return false;
+        }
+        if (password !== confirm) {
+            showMessage('Passwords do not match', 'error');
+            return false;
+        }
+        return true;
+    }
+
+    // Signup submission logic (completely removed sign-in references)
+    async function handleSignup(e) {
+        e.preventDefault();
+        
+        // Clear any leftover messages
+        messageDiv.style.display = 'none';
+        
+        // Validate local fields first
+        if (!validateSignupInputs()) return;
+        
+        const fullName = fullNameInput.value.trim();
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+        
+        // Disable button and show loading state
+        signupBtn.disabled = true;
+        const originalBtnHTML = signupBtn.innerHTML;
+        signupBtn.innerHTML = '<span class="spinner"></span> Creating account...';
+        
+        try {
+            // STEP 1: Check if profile already exists in our custom profiles table to avoid duplicate accounts
+            // (But Supabase auth already prevents duplicate emails, yet we provide nicer error)
+            const { data: existingProfile, error: fetchError } = await supabase
+                .from('profiles')
+                .select('email')
+                .eq('email', email)
+                .maybeSingle();
+            
+            if (existingProfile) {
+                showMessage('An account with this email already exists. Please log in instead.', 'error');
+                signupBtn.disabled = false;
+                signupBtn.innerHTML = originalBtnHTML;
+                return;
+            }
+            
+            // STEP 2: Create new user with Supabase Auth (email & password)
+            const { data: authData, error: authError } = await supabase.auth.signUp({
+                email: email,
+                password: password,
+                options: {
+                    data: {
+                        full_name: fullName,
+                    }
+                }
+            });
+            
+            if (authError) {
+                // Handle specific auth errors cleanly
+                if (authError.message.includes('User already registered')) {
+                    showMessage('Email already registered. Try signing in instead.', 'error');
+                } else if (authError.message.includes('rate limit') || authError.status === 429) {
+                    showMessage('Too many attempts. Please wait a few minutes before trying again.', 'warning');
+                } else {
+                    showMessage(authError.message || 'Unable to create account. Please verify your details.', 'error');
+                }
+                signupBtn.disabled = false;
+                signupBtn.innerHTML = originalBtnHTML;
+                return;
+            }
+            
+            // If user creation succeeded (even if email confirmation might be required)
+            if (authData.user) {
+                // STEP 3: Insert profile data into 'profiles' table (id, email, full_name, role)
+                const newProfile = {
+                    id: authData.user.id,
+                    email: email,
+                    full_name: fullName,
+                    role: 'user',
+                    created_at: new Date().toISOString(),
+                    updated_at: new Date().toISOString()
+                };
+                
+                const { error: profileError } = await supabase
+                    .from('profiles')
+                    .insert([newProfile]);
+                
+                if (profileError) {
+                    console.warn('Profile insert warning:', profileError);
+                    // Profile insertion may fail due to RLS or missing table, but auth already exists.
+                    // We don't block user experience, we'll just notify but still consider signup success.
+                    // However, the main goal is to have the auth entry, dashboard can handle missing profile.
+                    // For cleanliness we still show success.
+                }
+                
+                // determine if email confirmation is needed (supabase might be in confirm email mode)
+                const userConfirmed = authData.user.confirmed_at;
+                if (!userConfirmed) {
+                    showMessage('Account created! Please check your email to confirm your address before logging in.', 'success');
+                } else {
+                    showMessage('Account created successfully! Redirecting to dashboard...', 'success');
+                }
+                
+                // Store minimal user info in localStorage to persist session on dashboard
+                const userInfo = {
+                    id: authData.user.id,
+                    email: authData.user.email,
+                    full_name: fullName,
+                };
+                localStorage.setItem('attendify_user', JSON.stringify(userInfo));
+                
+                signupBtn.innerHTML = '✓ Success! Redirecting...';
+                
+                // Redirect after short delay (2 seconds)
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 1800);
+            } else {
+                // fallback
+                showMessage('Something went wrong. Please try again.', 'error');
+                signupBtn.disabled = false;
+                signupBtn.innerHTML = originalBtnHTML;
+            }
+            
+        } catch (err) {
+            console.error('Signup unexpected error:', err);
+            let errorMsg = 'Network error or server issue. Please try again.';
+            if (err.message) errorMsg = err.message;
+            showMessage(errorMsg, 'error');
+            signupBtn.disabled = false;
+            signupBtn.innerHTML = originalBtnHTML;
+        }
+    }
+    
+    // Attach event listener to signup form
+    const signupForm = document.getElementById('signupForm');
+    signupForm.addEventListener('submit', handleSignup);
+    
+    // Optional: live password match gentle hint (but not intrusive)
+    confirmInput.addEventListener('input', function() {
+        if (passwordInput.value && this.value && passwordInput.value !== this.value) {
+            // no permanent error, but can show a subtle inline hint?
+            // we choose not to spam, but keep clean UI, errors only on submit.
+        }
+    });
+    
+    // trigger strength init on page load
+    if (passwordInput.value === '') {
+        strengthFill.style.width = '0%';
+        strengthFill.style.backgroundColor = '#e2e8f0';
+        strengthHint.textContent = 'Minimum 6 characters';
+    }
+    
+    // Additional sanity: remove any leftover sign-in references from UI (no tab panel remains)
+    // Already removed all sign-in markup, ensuring no confusion.
+</script>
+</body>
+</html>

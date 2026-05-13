@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Attendify | Admin Dashboard - AI Analytics & Reports</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/dayjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/plugin/relativeTime.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/plugin/duration.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/plugin/utc.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/plugin/timezone.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg: #f3f4f6;
+            --sidebar: #ffffff;
+            --card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --accent-soft: #eef2ff;
+            --shadow-sm: 0 2px 4px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        }
+
+        * { box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg); color: var(--text-main); margin: 0; display: flex; min-height: 100vh; overflow: hidden; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .view-section { display: none; animation: fadeIn 0.3s ease-out; }
+        .view-section.active { display: block; }
+
+        .sidebar {
+            width: 280px;
+            background-color: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 2rem 1.5rem;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-sm);
+            overflow-y: auto;
+            z-index: 10;
+        }
+        .sidebar h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: 2rem; display: flex; align-items: center; gap: 12px; color: var(--primary); }
+        .sidebar h1 span { background: var(--primary); color: white; padding: 5px 12px; border-radius: 12px; }
+
+        .nav-group { margin-bottom: 2rem; }
+        .nav-label { font-size: 0.7rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.75rem; padding-left: 0.75rem; }
+        .nav-item { 
+            padding: 0.7rem 1rem; 
+            border-radius: 12px; 
+            color: var(--text-muted); 
+            margin-bottom: 0.35rem; 
+            cursor: pointer; 
+            font-weight: 600; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            transition: all 0.2s; 
+            font-size: 0.9rem; 
+        }
+        .nav-item:hover { background: var(--bg); color: var(--primary); transform: translateX(4px); }
+        .nav-item.active { background: var(--primary); color: white; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3); }
+
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; height: 100vh; overflow-y: auto; }
+        .top-header { 
+            height: 70px; 
+            background: rgba(255, 255, 255, 0.9); 
+            backdrop-filter: blur(12px); 
+            border-bottom: 1px solid var(--border); 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            padding: 0 2rem; 
+            position: sticky; 
+            top: 0; 
+            z-index: 50; 
+        }
+        .main-content { padding: 1.5rem; max-width: 1600px; width: 100%; margin: 0 auto; }
+        
+        .card { background: var(--card); border-radius: 20px; padding: 1.5rem; box-shadow: var(--shadow-md); border: 1px solid var(--border); margin-bottom: 1.5rem; transition: all 0.2s; }
+        .card:hover { box-shadow: var(--shadow-lg); }
+        
+        input, select, textarea { 
+            padding: 10px 14px; 
+            border-radius: 12px; 
+            border: 1px solid var(--border); 
+            font-size: 0.9rem; 
+            width: 100%; 
+            margin-bottom: 10px; 
+            background: white; 
+            font-family: inherit; 
+            transition: all 0.2s; 
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1); }
+        
+        .btn { 
+            padding: 10px 20px; 
+            border-radius: 12px; 
+            font-weight: 600; 
+            cursor: pointer; 
+            border: none; 
+            display: inline-flex; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 8px; 
+            font-size: 0.85rem; 
+            transition: all 0.2s; 
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-2px); }
+        .btn-outline { background: white; border: 1px solid var(--border); color: var(--text-main); }
+        .btn-outline:hover { background: var(--bg); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-sm { padding: 5px 12px; font-size: 0.75rem; }
+        .btn-info { background: #0ea5e9; color: white; }
+        .btn-warning { background: #f59e0b; color: white; }
+
+        .table-wrapper { overflow-x: auto; border-radius: 16px; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0 6px; }
+        th { padding: 0.8rem 1rem; background: var(--bg); color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; text-align: left; font-weight: 700; }
+        td { padding: 0.8rem 1rem; background: white; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+        td:first-child { border-left: 1px solid var(--border); border-radius: 12px 0 0 12px; }
+        td:last-child { border-right: 1px solid var(--border); border-radius: 0 12px 12px 0; }
+        tr:hover td { background: var(--bg); }
+        
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+        .badge-success { background: #dcfce7; color: #16a34a; }
+        .badge-danger { background: #fee2e2; color: #dc2626; }
+        .badge-info { background: #e0f2fe; color: #0369a1; }
+        .badge-verified { background: #d1fae5; color: #059669; }
+        .badge-preregistered { background: #dbeafe; color: #1e40af; }
+        
+        .session-item { background: var(--accent-soft); padding: 0.8rem 1rem; border-radius: 14px; margin-bottom: 0.75rem; border-left: 3px solid var(--primary); transition: all 0.2s; }
+        .session-item:hover { transform: translateX(5px); background: #e6e9ff; }
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+        .stat-card { background: var(--accent-soft); padding: 1rem; border-radius: 16px; text-align: center; }
+        .stat-number { font-size: 1.8rem; font-weight: 800; color: var(--primary); }
+        .stat-label { font-size: 0.7rem; color: var(--text-muted); margin-top: 0.25rem; font-weight: 600; }
+        
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 1000; backdrop-filter: blur(4px); }
+        .modal-card { background: white; border-radius: 24px; width: 95%; max-width: 500px; max-height: 85vh; overflow: auto; animation: fadeIn 0.2s ease-out; }
+        .modal-header { padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .modal-body { padding: 1.5rem; text-align: center; }
+        
+        .profile-avatar-small { width: 38px; height: 38px; background: var(--primary); border-radius: 19px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1rem; }
+        .profile-btn { display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 8px 16px; border-radius: 40px; background: rgba(99, 102, 241, 0.1); }
+        
+        .grid-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        
+        .registration-list-item { background: white; padding: 12px; border-radius: 12px; margin-bottom: 8px; border-left: 3px solid var(--primary); transition: all 0.2s; }
+        .registration-list-item:hover { transform: translateX(4px); box-shadow: var(--shadow-sm); }
+        
+        .review-card { background: white; padding: 16px; border-radius: 16px; margin-bottom: 12px; border: 1px solid var(--border); }
+        .rating-stars { color: #fbbf24; font-size: 18px; letter-spacing: 2px; }
+        
+        .chart-container { max-width: 400px; margin: 0 auto; }
+        
+        /* QR Code Centering */
+        #qrModalContent {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            margin: 10px 0;
+        }
+        #qrModalContent canvas, #qrModalContent img {
+            display: block;
+            margin: 0 auto;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.6s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .grid-layout { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <h1><span>A</span> Attendify</h1>
+    <div class="nav-group">
+        <div class="nav-label">Admin Features</div>
+        <div class="nav-item active" id="nav-dash" onclick="switchView('dashboard')">📊 Dashboard</div>
+        <div class="nav-item" id="nav-schedule" onclick="switchView('schedule')">📅 Create Sessions</div>
+        <div class="nav-item" id="nav-registrations" onclick="switchView('registrations')">📋 View Registrations</div>
+        <div class="nav-item" id="nav-validation" onclick="switchView('validation')">✅ Attendance Validation</div>
+    </div>
+    <div class="nav-group">
+        <div class="nav-label">Analytics & Reports</div>
+        <div class="nav-item" id="nav-analytics" onclick="switchView('analytics')">🤖 AI Analytics</div>
+        <div class="nav-item" id="nav-reviews" onclick="switchView('reviews')">⭐ Reviews & Feedback</div>
+        <div class="nav-item" id="nav-reports" onclick="switchView('reports')">📊 Generate Reports</div>
+    </div>
+    <div class="nav-group" style="margin-top: auto;">
+        <div class="nav-item" onclick="logout()" style="color: var(--danger); background: #fff1f2;">🚪 Log Out</div>
+    </div>
+</aside>
+
+<div class="main-wrapper">
+    <header class="top-header">
+        <div style="font-weight: 800;">🎯 Admin Dashboard | AI Analytics & Reports</div>
+        <div class="profile-btn" onclick="showProfileModal()">
+            <div class="profile-info-small">
+                <div class="profile-name-small" id="headerUserName">Admin</div>
+                <div class="profile-email-small" id="headerUserEmail">admin@attendify.com</div>
+            </div>
+            <div class="profile-avatar-small" id="headerUserInitials">AD</div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- Dashboard -->
+        <section id="view-dashboard" class="view-section active">
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-number" id="totalSessionsStat">0</div><div class="stat-label">Total Sessions</div></div>
+                <div class="stat-card"><div class="stat-number" id="totalRegistrationsStat">0</div><div class="stat-label">Total Registrations</div></div>
+                <div class="stat-card"><div class="stat-number" id="totalAttendanceStat">0</div><div class="stat-label">Total Check-ins</div></div>
+                <div class="stat-card"><div class="stat-number" id="uniqueUsersStat">0</div><div class="stat-label">Unique Users</div></div>
+            </div>
+            <div class="card"><h3>📋 Recent Sessions</h3><div id="activeSessionsList" style="max-height: 450px; overflow-y: auto;"></div></div>
+        </section>
+
+        <!-- Create Sessions -->
+        <section id="view-schedule" class="view-section">
+            <div class="grid-layout">
+                <div class="card">
+                    <h3>➕ Create New Session</h3>
+                    <input type="text" id="sessionName" placeholder="Session Name *">
+                    <textarea id="sessionDesc" rows="2" placeholder="Description"></textarea>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <input type="date" id="sessionDate">
+                        <input type="time" id="sessionTime">
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <input type="text" id="sessionLocation" placeholder="Location">
+                        <select id="sessionDuration"><option value="60">1 Hour</option><option value="90">1.5 Hours</option><option value="120">2 Hours</option></select>
+                    </div>
+                    <button class="btn btn-primary" style="width:100%" onclick="createSession()">📅 Create Session</button>
+                </div>
+                <div class="card">
+                    <h3>📋 Active Sessions</h3>
+                    <div id="scheduledSessionsList" style="max-height: 500px; overflow-y: auto;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- View Registrations -->
+        <section id="view-registrations" class="view-section">
+            <div class="card">
+                <h3>👥 Session Registrations</h3>
+                <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
+                    <select id="regSessionSelect" style="flex: 1; min-width: 200px;" onchange="loadRegistrations()">
+                        <option value="">-- Select Session --</option>
+                    </select>
+                    <button class="btn btn-primary btn-sm" onclick="addManualRegistration()">➕ Add Manual</button>
+                    <button class="btn btn-outline btn-sm" onclick="refreshRegistrations()">🔄 Refresh</button>
+                </div>
+                <div id="registrationsList" style="max-height: 550px; overflow-y: auto;">
+                    <div style="padding: 40px; text-align: center; color: var(--text-muted);">Select a session to view registered users</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Attendance Validation -->
+        <section id="view-validation" class="view-section">
+            <div class="card">
+                <h3>✅ Attendance Validation</h3>
+                <select id="validationSessionSelect" style="margin-bottom: 15px;"><option>-- Select Session --</option></select>
+                <div class="table-wrapper">
+                    <table style="min-width: 1000px;">
+                        <thead><tr><th>Name</th><th>Email</th><th>Registered?</th><th>Time In</th><th>Time Out</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody id="validationTableBody"><tr><td colspan="7">Select a session</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Analytics -->
+        <section id="view-analytics" class="view-section">
+            <div class="card">
+                <h3>🤖 AI-Powered Analytics Dashboard (DeepSeek)</h3>
+                <div class="stats-grid" style="margin-bottom: 20px;">
+                    <div class="stat-card"><div class="stat-number" id="avgRegPerSession">0</div><div class="stat-label">Avg Registrations/Session</div></div>
+                    <div class="stat-card"><div class="stat-number" id="avgRatingStat">0</div><div class="stat-label">Avg Rating</div></div>
+                    <div class="stat-card"><div class="stat-number" id="totalFeedbackStat">0</div><div class="stat-label">Total Feedback</div></div>
+                    <div class="stat-card"><div class="stat-number" id="checkinRateStat">0%</div><div class="stat-label">Check-in Rate</div></div>
+                </div>
+                
+                <div class="grid-layout" style="margin-bottom: 20px;">
+                    <div class="chart-container"><canvas id="registrationsChart"></canvas></div>
+                    <div class="chart-container"><canvas id="ratingsChart"></canvas></div>
+                </div>
+                
+                <button class="btn btn-primary" style="width:100%; margin-bottom: 15px;" onclick="generateAIInsights()">🤖 Generate AI Insights (DeepSeek)</button>
+                <div id="aiInsights" style="background: var(--accent-soft); padding: 20px; border-radius: 16px;">
+                    <p style="color: var(--text-muted); text-align: center;">Click "Generate AI Insights" to get intelligent recommendations based on your data</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reviews & Feedback -->
+        <section id="view-reviews" class="view-section">
+            <div class="card">
+                <h3>⭐ Session Reviews & Feedback</h3>
+                <select id="reviewSessionSelect" style="margin-bottom: 15px;" onchange="loadReviews()">
+                    <option value="">-- Select Session --</option>
+                </select>
+                <div id="reviewsList" style="max-height: 500px; overflow-y: auto;">
+                    <div style="padding: 40px; text-align: center; color: var(--text-muted);">Select a session to view feedback</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Generate Reports -->
+        <section id="view-reports" class="view-section">
+            <div class="card">
+                <h3>📊 Generate Reports</h3>
+                <div class="grid-layout">
+                    <div>
+                        <label>Report Type</label>
+                        <select id="reportType" style="margin-bottom: 15px;">
+                            <option value="registrations">Registration Report</option>
+                            <option value="attendance">Attendance Report</option>
+                            <option value="feedback">Feedback Summary Report</option>
+                            <option value="full">Full Analytics Report</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Select Session (Optional)</label>
+                        <select id="reportSessionSelect">
+                            <option value="">-- All Sessions --</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button class="btn btn-primary" onclick="generateReport()">📄 Generate Report</button>
+                    <button class="btn btn-success" onclick="exportReportToExcel()">📊 Export to Excel</button>
+                </div>
+                <div id="reportPreview" style="margin-top: 20px; padding: 20px; background: var(--accent-soft); border-radius: 16px; max-height: 400px; overflow-y: auto;">
+                    <p style="color: var(--text-muted); text-align: center;">Select report type and click Generate</p>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- Modals -->
+<div id="qrModal" class="modal-overlay">
+    <div class="modal-card">
+        <div class="modal-header"><h2 id="qrModalTitle">📱 QR Code</h2><button onclick="closeQRModal()">Close</button></div>
+        <div class="modal-body">
+            <div id="qrModalContent" style="display: flex; justify-content: center; align-items: center; flex-direction: column;"></div>
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 15px;">
+                <button class="btn btn-primary btn-sm" onclick="downloadQRCode()">📥 Download QR</button>
+                <button class="btn btn-warning btn-sm" onclick="activateCurrentSession()">✅ Activate Session</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="profileModal" class="modal-overlay"><div class="modal-card"><div class="modal-header"><h3>Profile</h3><button onclick="closeProfileModal()">Close</button></div><div class="modal-body"><div id="profileModalBody"></div></div></div></div>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+dayjs.extend(dayjs_plugin_relativeTime);
+dayjs.extend(dayjs_plugin_duration);
+dayjs.extend(dayjs_plugin_utc);
+dayjs.extend(dayjs_plugin_timezone);
+
+const PH_TIMEZONE = 'Asia/Manila';
+const DEEPSEEK_API_KEY = 'sk-4d96842333cc48f6ba43d7fd7f9b509e';
+const DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions';
+
+const getCurrentPHTime = () => dayjs().tz(PH_TIMEZONE);
+const formatDateTime = (d) => d ? dayjs(d).tz(PH_TIMEZONE).format('MMM D, YYYY hh:mm A') : '—';
+const escapeHtml = (s) => s ? String(s).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])) : '';
+
+const supabase = createClient(
+    "https://jutdgdrmzuktudxgixqq.supabase.co",
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp1dGRnZHJtenVrdHVkeGdpeHFxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU5MDk2OTcsImV4cCI6MjA5MTQ4NTY5N30.VLS2G0sAnmp40mbjnr70Pv_v5-9eHSOBSHfl2AtQhYM"
+);
+
+let currentProfile = null;
+let currentQRsession = null;
+let registrationsChart = null;
+let ratingsChart = null;
+let currentReportData = null;
+
+// ========== QR CODE FUNCTIONS (Centered + Activate) ==========
+window.generateQRForSession = (sessionId, sessionName) => {
+    currentQRsession = { id: sessionId, name: sessionName };
+    const qrContainer = document.getElementById('qrModalContent');
+    qrContainer.innerHTML = '';
+    try {
+        new QRCode(qrContainer, { text: JSON.stringify({ session_id: sessionId }), width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
+        document.getElementById('qrModalTitle').innerHTML = `📱 ${escapeHtml(sessionName)}`;
+        document.getElementById('qrModal').style.display = 'flex';
+    } catch (error) {
+        qrContainer.innerHTML = '<div style="color:red;">Error generating QR</div>';
+    }
+};
+
+window.downloadQRCode = () => {
+    const img = document.querySelector('#qrModalContent img');
+    if (img && currentQRsession) {
+        const link = document.createElement('a');
+        link.download = `QR_${currentQRsession.name.replace(/\s/g, '_')}.png`;
+        link.href = img.src;
+        link.click();
+        alert('✅ QR downloaded!');
+    } else alert('No QR code to download');
+};
+
+window.activateCurrentSession = async () => {
+    if (!currentQRsession) return;
+    const { error } = await supabase.from('sessions').update({ status: 'active' }).eq('id', currentQRsession.id);
+    if (error) alert('Error: ' + error.message);
+    else { alert(`✅ Session "${currentQRsession.name}" is now ACTIVE!`); closeQRModal(); loadScheduledSessions(); updateDashboard(); }
+};
+
+window.closeQRModal = () => document.getElementById('qrModal').style.display = 'none';
+
+// ========== LOAD REGISTRATIONS ==========
+async function loadRegistrations() {
+    const sessionId = document.getElementById('regSessionSelect').value;
+    if (!sessionId) { document.getElementById('registrationsList').innerHTML = '<div style="padding:40px;text-align:center;">Select a session</div>'; return; }
+    const { data } = await supabase.from('session_registrations').select('*').eq('session_id', sessionId).order('registered_at', { ascending: false });
+    if (!data?.length) { document.getElementById('registrationsList').innerHTML = '<div style="padding:40px;text-align:center;">No registrations yet</div>'; return; }
+    document.getElementById('registrationsList').innerHTML = `<div style="background:var(--success); padding:1rem; border-radius:16px; margin-bottom:1rem; color:white;">✅ <strong>${data.length}</strong> user(s) registered</div>${data.map((reg, i) => `<div class="registration-list-item"><div><strong>${i+1}. ${escapeHtml(reg.user_name || 'Unknown')}</strong><br><small>📧 ${escapeHtml(reg.user_email)}<br>📅 ${formatDateTime(reg.registered_at)}</small></div><div><button class="btn btn-danger btn-sm" onclick="deleteRegistration('${reg.id}')">🗑️</button></div></div>`).join('')}`;
+}
+window.deleteRegistration = async (id) => { if(confirm('Delete?')) { await supabase.from('session_registrations').delete().eq('id', id); loadRegistrations(); updateDashboard(); alert('Deleted!'); } };
+window.refreshRegistrations = () => loadRegistrations();
+window.addManualRegistration = async () => {
+    const sid = document.getElementById('regSessionSelect').value;
+    if(!sid) { alert('Select session first'); return; }
+    const name = prompt('Enter name:'); if(!name) return;
+    const email = prompt('Enter email:'); if(!email) return;
+    await supabase.from('session_registrations').insert({ session_id: sid, user_name: name, user_email: email, registered_at: new Date().toISOString() });
+    loadRegistrations(); updateDashboard();
+};
+
+// ========== AI ANALYTICS WITH DEEPSEEK ==========
+async function loadAnalyticsData() {
+    const { data: registrations } = await supabase.from('session_registrations').select('*');
+    const { data: feedback } = await supabase.from('session_feedback').select('*');
+    const { data: attendance } = await supabase.from('attendance').select('*');
+    const { data: sessions } = await supabase.from('sessions').select('*');
+    const avgReg = ((registrations?.length || 0) / (sessions?.length || 1)).toFixed(1);
+    const avgRating = feedback?.length ? (feedback.reduce((s, r) => s + r.rating, 0) / feedback.length).toFixed(1) : 0;
+    const checkinRate = registrations?.length ? ((attendance?.length || 0) / registrations.length * 100).toFixed(1) : 0;
+    document.getElementById('avgRegPerSession').innerText = avgReg;
+    document.getElementById('avgRatingStat').innerText = avgRating;
+    document.getElementById('totalFeedbackStat').innerText = feedback?.length || 0;
+    document.getElementById('checkinRateStat').innerText = checkinRate + '%';
+    
+    const sessionRegs = {}; registrations?.forEach(r => { sessionRegs[r.session_name] = (sessionRegs[r.session_name] || 0) + 1; });
+    const labels = Object.keys(sessionRegs).slice(0,5);
+    if (registrationsChart) registrationsChart.destroy();
+    registrationsChart = new Chart(document.getElementById('registrationsChart'), { type: 'bar', data: { labels, datasets: [{ label: 'Registrations', data: labels.map(l=>sessionRegs[l]), backgroundColor: '#6366f1' }] }, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'bottom' } } } });
+    
+    const ratings = [0,0,0,0,0];
+    feedback?.forEach(f => { if(f.rating>=1 && f.rating<=5) ratings[f.rating-1]++; });
+    if (ratingsChart) ratingsChart.destroy();
+    ratingsChart = new Chart(document.getElementById('ratingsChart'), { type: 'doughnut', data: { labels: ['1★','2★','3★','4★','5★'], datasets: [{ data: ratings, backgroundColor: ['#ef4444','#f59e0b','#eab308','#84cc16','#10b981'] }] }, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'bottom' } } } });
+}
+
+window.generateAIInsights = async () => {
+    const { data: registrations } = await supabase.from('session_registrations').select('*');
+    const { data: feedback } = await supabase.from('session_feedback').select('*');
+    const { data: attendance } = await supabase.from('attendance').select('*');
+    const { data: sessions } = await supabase.from('sessions').select('*');
+    const insightsDiv = document.getElementById('aiInsights');
+    insightsDiv.innerHTML = '<div style="text-align:center;"><div class="spinner" style="border-top-color:var(--primary);"></div> Analyzing with DeepSeek AI...</div>';
+    
+    const avgRating = feedback?.length ? (feedback.reduce((s,r)=>s+r.rating,0)/feedback.length).toFixed(1) : 0;
+    const positive = feedback?.filter(f=>f.rating>=4).length || 0;
+    const negative = feedback?.filter(f=>f.rating<=2).length || 0;
+    
+    const prompt = `Analyze this event data and provide 3-4 actionable insights:
+- Sessions: ${sessions?.length || 0}
+- Registrations: ${registrations?.length || 0}
+- Check-ins: ${attendance?.length || 0}
+- Reviews: ${feedback?.length || 0} (${avgRating}/5 avg, ${positive} positive, ${negative} negative)
+Give concise recommendations to improve attendance and engagement.`;
+    
+    try {
+        const response = await fetch(DEEPSEEK_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${DEEPSEEK_API_KEY}` },
+            body: JSON.stringify({ model: 'deepseek-chat', messages: [{ role: 'user', content: prompt }], temperature: 0.7, max_tokens: 500 })
+        });
+        const data = await response.json();
+        const result = data.choices?.[0]?.message?.content || 'Unable to generate insights.';
+        insightsDiv.innerHTML = `<div style="background:linear-gradient(135deg,#667eea,#764ba2); color:white; padding:20px; border-radius:16px; line-height:1.6;"><strong>🤖 DeepSeek AI Insights</strong><br><br>${escapeHtml(result)}</div>`;
+    } catch (error) {
+        insightsDiv.innerHTML = `<div style="background:var(--warning); padding:20px; border-radius:16px;">⚠️ API Error. Using fallback: ${registrations?.length || 0} registrations, ${avgRating}★ avg. Promote sessions via email to boost attendance.</div>`;
+    }
+};
+
+// ========== REVIEWS ==========
+async function loadReviews() {
+    const sid = document.getElementById('reviewSessionSelect').value;
+    if (!sid) { document.getElementById('reviewsList').innerHTML = '<div style="padding:40px;text-align:center;">Select a session</div>'; return; }
+    const { data } = await supabase.from('session_feedback').select('*').eq('session_id', sid).order('created_at', { ascending: false });
+    if (!data?.length) { document.getElementById('reviewsList').innerHTML = '<div style="padding:40px;text-align:center;">No feedback yet</div>'; return; }
+    const avg = (data.reduce((s,r)=>s+r.rating,0)/data.length).toFixed(1);
+    document.getElementById('reviewsList').innerHTML = `<div style="background:var(--primary); padding:1rem; border-radius:16px; margin-bottom:1rem; color:white; text-align:center;">⭐ Avg Rating: ${avg}/5 (${data.length} reviews)</div>${data.map(f=>`<div class="review-card"><div><strong>${escapeHtml(f.reviewer_name||'Anonymous')}</strong> <span class="rating-stars">${'★'.repeat(f.rating)}${'☆'.repeat(5-f.rating)}</span></div><p>${escapeHtml(f.comment)}</p><small>${formatDateTime(f.created_at)}</small></div>`).join('')}`;
+}
+
+// ========== REPORTS ==========
+window.generateReport = async () => {
+    const type = document.getElementById('reportType').value;
+    const sid = document.getElementById('reportSessionSelect').value;
+    let { data: regs } = await supabase.from('session_registrations').select('*');
+    let { data: fb } = await supabase.from('session_feedback').select('*');
+    let { data: att } = await supabase.from('attendance').select('*');
+    let { data: sess } = await supabase.from('sessions').select('*');
+    if (sid) { regs = regs?.filter(r=>r.session_id===sid); fb = fb?.filter(f=>f.session_id===sid); att = att?.filter(a=>a.session_id===sid); sess = sess?.filter(s=>s.id===sid); }
+    currentReportData = { type, regs, fb, att, sess };
+    const preview = document.getElementById('reportPreview');
+    const avg = fb?.length ? (fb.reduce((s,r)=>s+r.rating,0)/fb.length).toFixed(1) : 0;
+    if(type==='registrations') preview.innerHTML = `<h4>Registration Report</h4><p>Total: ${regs?.length||0}</p><table style="width:100%;font-size:12px;"><thead><tr><th>Name</th><th>Email</th><th>Date</th></tr></thead><tbody>${(regs||[]).slice(0,15).map(r=>`<tr><td>${escapeHtml(r.user_name)}</td><td>${escapeHtml(r.user_email)}</td><td>${formatDateTime(r.registered_at)}</td></tr>`).join('')||'<tr><td colspan="3">No data</td></tr>'}</tbody></table>`;
+    else if(type==='attendance') preview.innerHTML = `<h4>Attendance Report</h4><p>Total: ${att?.length||0}</p><table style="width:100%;font-size:12px;"><thead><tr><th>Name</th><th>Session</th><th>Time</th></tr></thead><tbody>${(att||[]).slice(0,15).map(a=>`<tr><td>${escapeHtml(a.full_name)}</td><td>${escapeHtml(a.session_name)}</td><td>${formatDateTime(a.created_at)}</td></tr>`).join('')||'<tr><td colspan="3">No data</td></tr>'}</tbody></table>`;
+    else if(type==='feedback') preview.innerHTML = `<h4>Feedback Report</h4><p>Total: ${fb?.length||0} | Avg Rating: ${avg}/5</p>${(fb||[]).slice(0,10).map(f=>`<div style="border-left:3px solid #6366f1; padding:10px; margin:10px 0;"><strong>${escapeHtml(f.reviewer_name)}</strong> ${'★'.repeat(f.rating)}<p>${escapeHtml(f.comment)}</p></div>`).join('')||'<p>No feedback</p>'}`;
+    else preview.innerHTML = `<h4>Full Analytics Report</h4><div class="stats-grid"><div class="stat-card">${sess?.length||0}<br>Sessions</div><div class="stat-card">${regs?.length||0}<br>Registrations</div><div class="stat-card">${att?.length||0}<br>Check-ins</div><div class="stat-card">${avg}<br>Avg Rating</div></div><p>Generated: ${formatDateTime(getCurrentPHTime().toISOString())}</p>`;
+};
+window.exportReportToExcel = () => {
+    if(!currentReportData){ alert('Generate report first'); return; }
+    const { type, regs, att, fb, sess } = currentReportData;
+    let data = [];
+    if(type==='registrations') data = (regs||[]).map(r=>({ Name: r.user_name, Email: r.user_email, Date: formatDateTime(r.registered_at) }));
+    else if(type==='attendance') data = (att||[]).map(a=>({ Name: a.full_name, Session: a.session_name, Time: formatDateTime(a.created_at) }));
+    else data = (fb||[]).map(f=>({ Reviewer: f.reviewer_name, Rating: f.rating, Comment: f.comment }));
+    const ws = XLSX.utils.json_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Report');
+    XLSX.writeFile(wb, `attendify_report_${Date.now()}.xlsx`);
+    alert('Exported!');
+};
+
+// ========== OTHER FUNCTIONS ==========
+window.createSession = async () => {
+    const name = document.getElementById('sessionName').value.trim();
+    const date = document.getElementById('sessionDate').value;
+    const time = document.getElementById('sessionTime').value;
+    if (!name || !date || !time) { alert("Fill required fields"); return; }
+    const start = dayjs.tz(`${date} ${time}`, PH_TIMEZONE).toISOString();
+    const end = dayjs(start).tz(PH_TIMEZONE).add(parseInt(document.getElementById('sessionDuration').value), 'minutes').toISOString();
+    const { error } = await supabase.from('sessions').insert([{ name, description: document.getElementById('sessionDesc').value, start_datetime: start, end_datetime: end, duration_minutes: parseInt(document.getElementById('sessionDuration').value), location: document.getElementById('sessionLocation').value, status: 'scheduled', allow_registration: true }]);
+    if (error) { alert(error.message); return; }
+    alert(`✅ Session "${name}" created!`);
+    document.getElementById('sessionName').value = ''; document.getElementById('sessionDate').value = ''; document.getElementById('sessionTime').value = '';
+    loadScheduledSessions(); loadSessionSelectors(); updateDashboard();
+};
+
+async function loadScheduledSessions() {
+    const { data } = await supabase.from('sessions').select('*').order('start_datetime');
+    const container = document.getElementById('scheduledSessionsList');
+    if (!data?.length) { container.innerHTML = '<div style="padding:20px;">No sessions</div>'; return; }
+    container.innerHTML = data.map(s => `<div class="session-item" style="display:flex; justify-content:space-between;"><div><strong>${escapeHtml(s.name)}</strong><br><small>${formatDateTime(s.start_datetime)}</small></div><div><button class="btn btn-primary btn-sm" onclick="generateQRForSession('${s.id}','${escapeHtml(s.name)}')">📱 QR</button><button class="btn btn-outline btn-sm" onclick="viewRegistrationsForSession('${s.id}')">👥 View</button></div></div>`).join('');
+}
+window.viewRegistrationsForSession = (sid) => { switchView('registrations'); document.getElementById('regSessionSelect').value = sid; loadRegistrations(); };
+
+async function loadValidationSession() {
+    const sid = document.getElementById('validationSessionSelect').value;
+    if (!sid) return;
+    let { data: attendance } = await supabase.from('attendance').select('*').eq('session_id', sid);
+    const { data: regs } = await supabase.from('session_registrations').select('*').eq('session_id', sid);
+    const regMap = new Map(regs?.map(r=>[r.user_email, true]) || []);
+    document.getElementById('validationTableBody').innerHTML = (attendance || []).map(a => `<tr><td><strong>${escapeHtml(a.full_name)}</strong></td><td>${escapeHtml(a.email)}</td><td>${regMap.has(a.email) ? '✅' : '❌'}</td><td>${formatDateTime(a.created_at)}</td><td>—</td><td>${a.validation_status === 'verified' ? '✅ Verified' : '⏳ Pending'}</td><td><button class="btn btn-success btn-sm" onclick="verifyAttendance('${a.id}')">Verify</button></td></tr>`).join('') || '<tr><td colspan="7">No records</td></tr>';
+}
+window.verifyAttendance = async (id) => { await supabase.from('attendance').update({ validation_status: 'verified' }).eq('id', id); loadValidationSession(); alert('Verified!'); };
+
+async function updateDashboard() {
+    const { count: total } = await supabase.from('sessions').select('*', { count: 'exact', head: true });
+    const { count: regs } = await supabase.from('session_registrations').select('*', { count: 'exact', head: true });
+    const { count: att } = await supabase.from('attendance').select('*', { count: 'exact', head: true });
+    const { data: unique } = await supabase.from('session_registrations').select('user_email');
+    document.getElementById('totalSessionsStat').innerText = total || 0;
+    document.getElementById('totalRegistrationsStat').innerText = regs || 0;
+    document.getElementById('totalAttendanceStat').innerText = att || 0;
+    document.getElementById('uniqueUsersStat').innerText = new Set(unique?.map(u=>u.user_email)||[]).size;
+    const { data: recent } = await supabase.from('sessions').select('*').order('created_at', { ascending: false }).limit(10);
+    document.getElementById('activeSessionsList').innerHTML = (recent||[]).map(s => `<div class="session-item"><strong>${escapeHtml(s.name)}</strong><br><small>${formatDateTime(s.start_datetime)}</small></div>`).join('') || '<div>No sessions</div>';
+}
+
+async function loadSessionSelectors() {
+    const { data } = await supabase.from('sessions').select('id,name');
+    const opts = (data||[]).map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+    document.getElementById('validationSessionSelect').innerHTML = '<option value="">-- Select --</option>' + opts;
+    document.getElementById('regSessionSelect').innerHTML = '<option value="">-- Select --</option>' + opts;
+    document.getElementById('reviewSessionSelect').innerHTML = '<option value="">-- Select --</option>' + opts;
+    document.getElementById('reportSessionSelect').innerHTML = '<option value="">-- All Sessions --</option>' + opts;
+}
+
+async function loadUserProfile() {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { window.location.href = 'index.html'; return; }
+    let { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
+    if (!profile) profile = { full_name: user.email.split('@')[0], email: user.email };
+    document.getElementById('headerUserName').innerText = profile.full_name;
+    document.getElementById('headerUserEmail').innerText = profile.email;
+    document.getElementById('headerUserInitials').innerText = (profile.full_name || 'U').charAt(0).toUpperCase();
+}
+
+window.switchView = (v) => {
+    document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+    document.getElementById(`view-${v}`).classList.add('active');
+    if (v === 'schedule') loadScheduledSessions();
+    if (v === 'validation') { loadSessionSelectors(); loadValidationSession(); }
+    if (v === 'registrations') { loadSessionSelectors(); loadRegistrations(); }
+    if (v === 'dashboard') updateDashboard();
+    if (v === 'analytics') { loadAnalyticsData(); }
+    if (v === 'reviews') { loadSessionSelectors(); loadReviews(); }
+    if (v === 'reports') loadSessionSelectors();
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const map = { dashboard:'nav-dash', schedule:'nav-schedule', registrations:'nav-registrations', validation:'nav-validation', analytics:'nav-analytics', reviews:'nav-reviews', reports:'nav-reports' };
+    document.getElementById(map[v])?.classList.add('active');
+};
+
+window.logout = async () => { await supabase.auth.signOut(); window.location.href = 'index.html'; };
+window.closeProfileModal = () => document.getElementById('profileModal').style.display = 'none';
+window.showProfileModal = () => document.getElementById('profileModal').style.display = 'flex';
+
+document.addEventListener('DOMContentLoaded', async () => {
+    await loadUserProfile();
+    updateDashboard();
+    loadScheduledSessions();
+    loadSessionSelectors();
+    document.getElementById('validationSessionSelect')?.addEventListener('change', loadValidationSession);
+});
+</script>
+</body>
+</html>
